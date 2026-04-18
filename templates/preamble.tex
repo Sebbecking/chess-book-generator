@@ -1,0 +1,169 @@
+% -----------------------------------------------------------------------------
+% Lichess puzzle book — preamble
+% Substitutions performed by generate_book.py:
+%   %BOOKTITLE%       display title (title page + running head)
+% -----------------------------------------------------------------------------
+\documentclass[11pt,twoside,openany]{book}
+
+\usepackage[a5paper,inner=20mm,outer=16mm,top=20mm,bottom=18mm]{geometry}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xskak}
+\usepackage{chessboard}
+\usepackage{chessfss}
+\usepackage{xcolor}
+\usepackage{fontspec}
+\usepackage{fancyhdr}
+\usepackage{ragged2e}
+
+% ---------- Body font chain ----------
+\IfFontExistsTF{Iowan Old Style}
+  {\setmainfont[Ligatures=TeX,Numbers=OldStyle]{Iowan Old Style}}
+  {\IfFontExistsTF{Baskerville}
+     {\setmainfont[Ligatures=TeX,Numbers=OldStyle]{Baskerville}}
+     {\setmainfont{Charter}}}
+% Sans font — used for chess notation, which reads better without serifs.
+\IfFontExistsTF{Avenir Next}{\setsansfont[Numbers=Lining]{Avenir Next}}
+  {\IfFontExistsTF{Helvetica Neue}{\setsansfont[Numbers=Lining]{Helvetica Neue}}
+     {\setsansfont{Helvetica}}}
+\linespread{1.08}
+
+% ---------- Visibility switches (toggled by generate_book.py) ----------
+\newif\ifpuzzlesamepage \puzzlesamepagefalse  % rotated solution on the puzzle page?
+\newif\ifshowmeta       \showmetatrue
+\newif\ifshowtags       \showtagstrue
+
+% ---------- Figurine piece macros ----------
+\newcommand{\figK}{{\symking}}
+\newcommand{\figQ}{{\symqueen}}
+\newcommand{\figR}{{\symrook}}
+\newcommand{\figB}{{\symbishop}}
+\newcommand{\figN}{{\symknight}}
+
+% ---------- Metadata separators ----------
+% Used inside the #3 argument of \puzzlepage and by \solutionentry so that
+% generate_book.py does not inline any LaTeX formatting — it only emits data.
+\newcommand{\metasep}{\,\textendash\,}          % between white and black
+\newcommand{\metadot}{\enspace$\cdot$\enspace}  % between the vs-line and extras
+\newcommand{\movesep}{\enspace{}}               % between moves in a solution
+
+% ---------- Chessboard style ----------
+% The chessboard package hatches dark squares by default; don't try to
+% re-specify that via pgfstyle=straight lines + backfields — that style
+% isn't registered for the back layer and emits warnings on every puzzle.
+\storechessboardstyle{elegant}{
+  showmover=false,
+  boardfontsize=36pt,
+  labelfontsize=10pt,
+  border=false,
+}
+\setchessboard{style=elegant}
+
+% ---------- Running heads ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.2pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyhead[CO,CE]{\scshape\small \leftmark}
+\fancyfoot[LE,RO]{\thepage}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[LE,RO]{\thepage}%
+}
+
+% ---------- Chapter heading (bypass titlesec for fine control) ----------
+\makeatletter
+\renewcommand{\@makechapterhead}[1]{%
+  \vspace*{40pt}%
+  \begin{center}
+    \rule{0.55\linewidth}{0.4pt}\par\vspace{12pt}
+    {\normalfont\Huge\scshape #1}\par\vspace{12pt}
+    \rule{0.55\linewidth}{0.4pt}
+  \end{center}
+  \vspace{24pt}
+}
+\renewcommand{\@makeschapterhead}[1]{\@makechapterhead{#1}}
+\makeatother
+\renewcommand{\chaptermark}[1]{\markboth{#1}{#1}}
+\newcommand{\booktitle}{%BOOKTITLE%}
+
+% ---------- Puzzle counter + short-form label ----------
+\newcounter{puzzle}
+\renewcommand{\thepuzzle}{\arabic{puzzle}}
+
+% ---------- Chapter intro ----------
+\newcommand{\themechapter}[2]{%
+  \chapter{#1}%
+  \thispagestyle{plain}%
+  \begin{center}
+    \begin{minipage}{0.82\linewidth}
+      \small\itshape #2
+    \end{minipage}
+  \end{center}
+  \vspace{4mm}
+}
+
+% ---------- Puzzle page ----------
+% \puzzlepage{fen}{prompt}{meta}{solution}{tags}
+\newcommand{\puzzlepage}[5]{%
+  \refstepcounter{puzzle}%
+  \clearpage
+  \thispagestyle{fancy}%
+  \null\vspace*{-6mm}%
+  \begin{center}
+    {\Large\scshape no.~\thepuzzle}\\[2mm]
+    {\scshape\footnotesize #2}\\[4mm]
+    \makebox[\linewidth][c]{\hspace*{-2.8mm}\chessboard[setfen=#1]}%
+    \ifshowmeta
+      \\[4mm]\rule{0.55\linewidth}{0.3pt}\\[3mm]
+      \begin{minipage}{0.82\linewidth}
+        \centering
+        {\footnotesize\itshape #3}%
+      \end{minipage}
+    \fi
+  \end{center}%
+  \ifpuzzlesamepage
+    \par\vfill
+    \begin{center}
+      \rotatebox[origin=c]{180}{%
+        \begin{minipage}{0.9\linewidth}
+          \centering
+          {\footnotesize\scshape solution}\\[3pt]
+          {\sffamily\large #4}%
+          \ifshowtags\\[4mm]\rule{0.25\linewidth}{0.2pt}\\[3mm]{\footnotesize\itshape #5}\fi
+        \end{minipage}%
+      }%
+    \end{center}%
+    \vspace*{0pt}%
+  \else
+    \ifshowtags
+      \par\vfill
+      \begin{center}{\footnotesize\itshape #5}\end{center}%
+    \fi
+  \fi
+}
+
+% ---------- Solutions chapter (when solutions are moved to the back) -----
+\newcommand{\solutionsheading}{%
+  \chapter*{Solutions}%
+  \markboth{Solutions}{Solutions}%
+  \addcontentsline{toc}{chapter}{Solutions}%
+}
+\newcommand{\solutionsection}[1]{%
+  \par\vspace{6mm}%
+  {\normalfont\scshape #1}\par
+  \vspace{2pt}\noindent\rule{0.3\linewidth}{0.3pt}\par\vspace{4mm}%
+}
+% \solutionentry{N}{prompt}{moves}
+\newcommand{\solutionentry}[3]{%
+  \par\noindent\begin{minipage}{\linewidth}%
+    \parbox[t]{4.6em}{\textsc{no.}~#1}%
+    \parbox[t]{\dimexpr\linewidth-4.6em\relax}{%
+      {\footnotesize\itshape #2}\\[1pt]%
+      \sffamily #3%
+    }%
+  \end{minipage}\par\vspace{3mm}%
+}
+
+\setlength{\parindent}{0pt}

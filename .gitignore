@@ -1,0 +1,44 @@
+# Lichess dump — huge, rotates monthly
+lichess_db_puzzle.csv*
+*.csv.zst
+*.csv
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# LaTeX build artefacts
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.xdv
+*.synctex.gz
+missfont.log
+
+# Intermediate/working PDFs — keep only example.pdf
+book.pdf
+book.tex
+example.tex
+variants.tex
+*.pdf
+!example.pdf
+
+# Claude Code working directory (local agents, permission cache)
+.claude/
+
+# Editor / OS
+.DS_Store
+*.swp
+.vscode/
+.idea/
+" Kopie".*
+
+# Credentials (in case any ever appear locally)
+*.token
+lichess_token*
+.env
+.env.*

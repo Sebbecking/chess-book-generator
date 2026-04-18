@@ -1,0 +1,32 @@
+% -----------------------------------------------------------------------------
+% Lichess puzzle book — front matter
+% Substitutions performed by generate_book.py:
+%   %SUBTITLE%        one-line description under the title
+%   %TARGET%          rating centre
+%   %TOL%             rating tolerance
+%   %COUNT%           total number of puzzles in the book
+%   %CHAPTERS%        number of chapters
+% -----------------------------------------------------------------------------
+
+\frontmatter
+\begin{titlepage}
+  \centering
+  \vspace*{2.5cm}
+  {\Huge\scshape\linespread{1.4}\selectfont \booktitle\par}\vspace{10pt}
+  \rule{0.5\linewidth}{0.4pt}\\[10pt]
+  {\large\itshape %SUBTITLE%}\\[1.8cm]
+  {\large rating $\approx$ %TARGET%\,elo\, $\pm$\,%TOL%}\\[0.8cm]
+  {\large %COUNT% puzzles across %CHAPTERS% chapters}\\[1.8cm]
+  \begin{minipage}{0.8\linewidth}
+    \centering\small\itshape
+    A selection drawn from the Lichess puzzle database. Each chapter
+    gathers puzzles sharing a single theme, so that the reader may study
+    one idea at a time.
+  \end{minipage}
+  \vfill
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\mainmatter
